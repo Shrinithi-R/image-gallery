@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Photo Gallery</title>
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+
+    body{
+      min-height:100vh;
+      background:linear-gradient(-45deg,#e8f6f3,#fdfefe,#eef2ff,#f4f9f9);
+      background-size:400% 400%;
+      animation:bgMove 14s ease infinite;
+      color:#333;
+    }
+
+    @keyframes bgMove{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    header{
+      text-align:center;
+      padding:25px 15px;
+      background:rgba(255,255,255,0.85);
+      border-bottom:1px solid #ddd;
+      backdrop-filter:blur(5px);
+    }
+
+    header h1{color:#2c5f6b;font-size:26px}
+    header p{color:#5f7c85;font-size:14px}
+
+    .container{max-width:1100px;margin:30px auto;padding:0 15px}
+
+    .filters{text-align:center;margin-bottom:25px}
+    .filters button{
+      padding:7px 15px;margin:5px;border:1px solid #9fbfc4;
+      background:#fff;border-radius:20px;cursor:pointer;color:#2c5f6b
+    }
+    .filters button.active{background:#6fb1b8;color:#fff;border-color:#6fb1b8}
+
+    .gallery{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+      gap:15px
+    }
+
+    .item{
+      background:#fff;border-radius:8px;overflow:hidden;cursor:pointer;
+      box-shadow:0 4px 10px rgba(0,0,0,0.08);
+      transition:.2s
+    }
+    .item:hover{transform:translateY(-3px)}
+
+    .item img{width:100%;height:200px;object-fit:cover;display:block}
+
+    .caption{
+      padding:8px;text-align:center;font-size:13px;
+      background:#f2f8f8;color:#2c5f6b
+    }
+
+    .lightbox{
+      position:fixed;top:0;left:0;width:100%;height:100%;
+      background:rgba(0,0,0,.85);display:none;
+      align-items:center;justify-content:center;z-index:1000
+    }
+
+    .lightbox img{max-width:90%;max-height:85%;border:3px solid #fff;border-radius:6px}
+    .close{position:absolute;top:20px;right:30px;color:#fff;font-size:30px;cursor:pointer}
+
+    @media(max-width:600px){.item img{height:160px}}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>My Photo Gallery</h1>
+  <p>A small collection of my favorite clicks</p>
+</header>
+
+<div class="container">
+
+  <div class="filters">
+    <button class="active" onclick="filterImages('all',this)">All</button>
+    <button onclick="filterImages('nature',this)">Nature</button>
+    <button onclick="filterImages('city',this)">City</button>
+    <button onclick="filterImages('people',this)">People</button>
+    <button onclick="filterImages('cartoon',this)">Views</button>
+  </div>
+
+  <div class="gallery" id="gallery"></div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <span class="close" onclick="closeLightbox()">&times;</span>
+  <img id="lightboxImg" />
+</div>
+
+<script>
+  /* Using picsum.photos – always loads */
+  const images=[
+    {src:'https://picsum.photos/id/1018/600/400',category:'nature',title:'Mountain'},
+    {src:'https://picsum.photos/id/1025/600/400',category:'nature',title:'Dog'},
+    {src:'https://picsum.photos/id/1039/600/400',category:'nature',title:'Waterfall'},
+
+    {src:'https://picsum.photos/id/1043/600/400',category:'city',title:'Calmplace'},
+    {src:'https://picsum.photos/id/1050/600/400',category:'city',title:'Tourism'},
+    {src:'https://picsum.photos/id/1060/600/400',category:'city',title:'Coffee'},
+
+    {src:'https://picsum.photos/id/1005/600/400',category:'people',title:'portrait 1'},
+    {src:'https://picsum.photos/id/1011/600/400',category:'people',title:'Portrait 2'},
+
+    /* views  style illustrations */
+    {src:'https://picsum.photos/seed/views1/600/400',category:'views',title:'Views 1'},
+    {src:'https://picsum.photos/seed/views2/600/400',category:'views',title:'Views 2'},
+    {src:'https://picsum.photos/seed/views3/600/400',category:'views',title:'Views 3'}
+  ];
+
+  const gallery=document.getElementById('gallery');
+  const lightbox=document.getElementById('lightbox');
+  const lightboxImg=document.getElementById('lightboxImg');
+
+  function loadGallery(list){
+    gallery.innerHTML='';
+    list.forEach(img=>{
+      const div=document.createElement('div');
+      div.className='item';
+      div.innerHTML=`<img src="${img.src}"><div class="caption">${img.title}</div>`;
+      div.onclick=()=>openLightbox(img.src);
+      gallery.appendChild(div);
+    });
+  }
+
+  function filterImages(cat,btn){
+    document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    if(cat==='all') loadGallery(images);
+    else loadGallery(images.filter(i=>i.category===cat));
+  }
+
+  function openLightbox(src){lightbox.style.display='flex';lightboxImg.src=src}
+  function closeLightbox(){lightbox.style.display='none'}
+
+  loadGallery(images);
+</script>
+
+</body>
+</html>
